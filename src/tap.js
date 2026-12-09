@@ -34,6 +34,7 @@ function draw(force=false){
 }
 function tap(){
  const now=performance.now();if(now-lastTap<100)return;
+ if(heldResult){manual.clear();multiplier=1;$('state').textContent='READY';$('message').textContent='Новий ручний вимір.';}
  if(now-lastTap>3000)multiplier=1;
  heldResult=null;lastTap=now;manual.tap(now);if($('haptics').checked)navigator.vibrate?.(10);
  $('tap').classList.add('hit');clearTimeout(pulseTimer);pulseTimer=setTimeout(()=>$('tap').classList.remove('hit'),80);
