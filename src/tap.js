@@ -1,11 +1,12 @@
 import {TapTempo,TempoEstimator} from './dsp.js';
 const $=id=>document.getElementById(id), manual=new TapTempo();
-let session=null, generation=0, micResult=null, multiplier=1, lastTap=-Infinity, pulseTimer, trace=[], previous=null,lastDraw=0, lastMosh=-Infinity;
+let session=null, generation=0, micResult=null, heldResult=null, multiplier=1, lastTap=-Infinity, pulseTimer, trace=[], previous=null,lastDraw=0, lastMosh=-Infinity;
 const canvas=$('trace'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const genre=b=>b<80?'Ambient / Hip Hop':b<110?'Hip Hop / Downtempo':b<130?'House / Disco':b<155?'Techno / Trance':b<185?'Drum & Bass / Jungle':'Hardcore';
 function current(){
  const tap=manual.result(), recent=performance.now()-lastTap<3000;
  if(session&&micResult){if(recent&&tap.bpm&&tap.count>=3){const a=micResult.bpm,b=tap.bpm;if(Math.abs(a/b-1)<.06)return {...micResult,bpm:a*.65+b*.35,source:'HYBRID',stability:tap.stability};return {...tap,source:'TAP / MIC HINT'}}return {...micResult,source:'MIC',stability:null}}
+ if(!session&&heldResult)return {...heldResult,source:'MIC / HOLD'};
  if(!session||recent)return {...tap,source:'MANUAL / TAP'};
  return {bpm:0,confidence:0,stability:null,source:'MIC'};
 }
@@ -34,7 +35,7 @@ function draw(force=false){
 function tap(){
  const now=performance.now();if(now-lastTap<100)return;
  if(now-lastTap>3000)multiplier=1;
- lastTap=now;manual.tap(now);if($('haptics').checked)navigator.vibrate?.(10);
+ heldResult=null;lastTap=now;manual.tap(now);if($('haptics').checked)navigator.vibrate?.(10);
  $('tap').classList.add('hit');clearTimeout(pulseTimer);pulseTimer=setTimeout(()=>$('tap').classList.remove('hit'),80);
  if(now-lastMosh>1200)lastMosh=now;
  if(!session){trace.push(8);if(trace.length>160)trace.shift();draw(true)}
@@ -43,9 +44,9 @@ function tap(){
 $('tap').addEventListener('click',tap);
 window.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.target instanceof Element&&e.target.closest('button,input,textarea,select,summary,a,[contenteditable]'))return;e.preventDefault();tap()});
 function close(s){if(!s)return;s.stream?.getTracks().forEach(t=>t.stop());if(s.node){s.node.port.onmessage=null;s.node.disconnect()}if(s.context&&s.context.state!=='closed')s.context.close().catch(()=>{})}
-function stop(){generation++;const s=session;session=null;close(s);micResult=null;$('mic').textContent='MIC / OFF';$('mic').setAttribute('aria-pressed','false');$('state').textContent='READY';render()}
+function stop(){generation++;const s=session;if(s&&micResult)heldResult={...current()};session=null;close(s);micResult=null;$('mic').textContent='MIC / OFF';$('mic').setAttribute('aria-pressed','false');$('state').textContent=heldResult?'HOLD':'READY';$('message').textContent=heldResult?'Мікрофон вимкнено. Останній темп збережено.':'Мікрофон вимкнено.';render()}
 async function start(){
- const token=++generation,s={};session=s;$('mic').textContent='MIC / CANCEL';$('mic').setAttribute('aria-pressed','true');$('state').textContent='CONNECTING';
+ const token=++generation,s={};heldResult=null;multiplier=1;session=s;$('mic').textContent='MIC / CANCEL';$('mic').setAttribute('aria-pressed','true');$('state').textContent='CONNECTING';
  try{
   const C=window.AudioContext||window.webkitAudioContext;if(!C||!navigator.mediaDevices?.getUserMedia)throw Error('Web Audio або мікрофон недоступний');
   s.context=new C();await s.context.resume();
@@ -60,7 +61,7 @@ async function start(){
  }catch(e){close(s);if(token===generation){stop();$('message').textContent='Мікрофон: '+(e.message||e.name);}}
 }
 $('mic').onclick=()=>{if(session)stop();else start()};
-$('reset').onclick=()=>{stop();manual.clear();lastTap=-Infinity;multiplier=1;trace=[];previous=null;draw(true);$('message').textContent='Скинуто. Торкнись у ритмі або ввімкни мікрофон.';render()};
+$('reset').onclick=()=>{stop();heldResult=null;$('state').textContent='READY';manual.clear();lastTap=-Infinity;multiplier=1;trace=[];previous=null;draw(true);$('message').textContent='Скинуто. Торкнись у ритмі або ввімкни мікрофон.';render()};
 $('half').onclick=()=>{multiplier/=2;render()};$('double').onclick=()=>{multiplier*=2;render()};
 window.addEventListener('pagehide',stop);setInterval(()=>{if(!session&&performance.now()-lastTap<3000){trace.push(0);if(trace.length>160)trace.shift();draw()}},80);
 draw(true);render();
