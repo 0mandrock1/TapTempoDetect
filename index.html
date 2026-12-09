@@ -1,13 +1,34 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
-
+<html lang="uk" data-accent="crimson">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAP / TempoTap · BPM meter</title>
+<meta name="description" content="Визначення BPM музики в реальному часі через мікрофон або ручний tap tempo.">
+<link rel="canonical" href="https://tools.mandrock.me/tap/">
+<meta property="og:type" content="website"><meta property="og:title" content="TAP / TempoTap · BPM meter"><meta property="og:description" content="Ручний tap tempo та аналіз музики через мікрофон."><meta property="og:url" content="https://tools.mandrock.me/tap/"><meta property="og:image" content="https://tools.mandrock.me/tap/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="TAP / TempoTap · BPM meter"><meta name="twitter:description" content="Ручний tap tempo та аналіз музики через мікрофон."><meta name="twitter:image" content="https://tools.mandrock.me/tap/og.png">
+<link rel="stylesheet" href="https://files.mandrock.me/web/mandrock0-tokens.css">
+<link rel="stylesheet" href="https://tools.mandrock.me/palettes/accents.css">
+<link rel="stylesheet" href="./src/tap.css">
+<script defer src="https://files.mandrock.me/web/mandrock0-ambient.js" data-profile="full" data-section="alive" data-cad-ambient data-fx="cad-sphere,frame-sampling"></script>
+<script type="module" src="./src/tap.js"></script>
+</head>
+<body>
+<main>
+<header><a href="/">MANDROCK / TOOLS</a><span>DSP: 2048 / 512</span></header>
+<section class="hero">
+<div class="identity"><h1>TAP<span>.</span></h1><p>ТЕМП / У РЕАЛЬНОМУ ЧАСІ</p></div>
+<div class="sphere" data-cad-sphere aria-hidden="true"></div>
+</section>
+<div class="instrument">
+<div class="readout" data-m0-card><div class="eyebrow"><span id="source">MANUAL / TAP</span><span id="state" role="status">READY</span></div><div class="number"><output id="bpm">---</output><span>BPM</span></div><div class="sub"><span id="genre">Торкнись у ритмі</span><span id="alternate"></span></div></div>
+<button id="tap" type="button"><span>TAP / BEAT</span><small>SPACE · TOUCH · CLICK</small></button>
+<div class="controls"><button id="mic" aria-pressed="false">MIC / OFF</button><button id="reset">RESET</button><button id="half" disabled>÷2</button><button id="double" disabled>×2</button></div>
+<div class="metrics"><div><small>CONFIDENCE</small><strong id="confidence">—</strong><meter id="confidence-meter" min="0" max="1" value="0"></meter></div><div><small>STABILITY</small><strong id="stability">—</strong><meter id="stability-meter" min="0" max="1" value="0"></meter></div><div><small>TAPS / INTERVAL</small><strong id="count">0</strong><span id="interval">—</span></div></div>
+<div class="signal" data-m0-card><div class="eyebrow"><span>ONSET / SIGNAL MEMORY</span><span>01 // 04</span></div><canvas id="trace" width="640" height="96" aria-hidden="true"></canvas><div class="debris" aria-hidden="true">[SYNC: Φ] ░▒ / 0xBPM / Δt</div></div>
+<p id="message" role="status">Два удари для першої оцінки. Мікрофон працює локально.</p>
+<label><input type="checkbox" id="haptics" checked> Вібровідгук</label>
+<details><summary>Як працює TAP</summary><p>Тапай в ритмі або ввімкни мікрофон. Після приблизно 4–12 секунд музики з’явиться оцінка. Якщо чуєш інший метричний рівень, тапай разом з музикою або використовуй ÷2 / ×2. Низька впевненість означає, що потрібен виразніший ритм. Жанри приблизні, не класифікація аудіо.</p></details>
+</div>
+<footer>MANUAL + AUDIO / LOCAL SIGNAL PROCESSING</footer>
+</main>
+</body></html>
